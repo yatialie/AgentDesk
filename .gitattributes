@@ -1,0 +1,2 @@
+# Offline review verifies these archived prompts against their recorded SHA-256.
+examples/**/prompts/*.prompt.txt text eol=lf

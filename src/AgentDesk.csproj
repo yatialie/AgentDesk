@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AgentDesk</AssemblyName><Version>0.5.3</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="StudioDesktopChecks" />
+    <Content Include="..\README.md" Link="使用说明.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\STUDIO.md" Link="STUDIO.md" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\LICENSE;..\THIRD-PARTY.md" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\third-party\node\*" Link="runtime\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\studio\**\*" Link="studio\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\examples\ue-showcase\**\*" Link="UE实测\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\examples\handbook-showcase\**\*" Link="手册实测\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\examples\showcase\**\*" Link="showcase\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\bridge\**\*" Link="bridge\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\examples\sales\orders.json" Link="examples\orders.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\examples\verified\**\*" Link="实测记录\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" GeneratePathProperty="true" />
+    <PackageReference Include="AvalonEdit" Version="6.3.1.120"/>
+    <Content Include="..\third-party\AvalonEdit-LICENSE.txt" Link="licenses\AvalonEdit.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
+  </ItemGroup>
+  <Target Name="IncludeWebView2Notices" BeforeTargets="AssignTargetPaths">
+    <ItemGroup>
+      <Content Include="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt;$(PkgMicrosoft_Web_WebView2)\NOTICE.txt" Link="licenses\WebView2-%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+  <Target Name="RestoreFilePreview" Inputs="..\viewer\package.json;..\viewer\package-lock.json" Outputs="..\viewer\node_modules\.package-lock.json">
+    <Exec WorkingDirectory="..\viewer" Command="npm.cmd ci --ignore-scripts --no-audit --no-fund" />
+  </Target>
+  <Target Name="BuildFilePreview" DependsOnTargets="RestoreFilePreview" Inputs="..\viewer\node_modules\.package-lock.json;..\viewer\index.html;..\viewer\start.js;..\viewer\preview.js;..\viewer\vite.config.js" Outputs="..\viewer\dist\.built">
+    <Exec WorkingDirectory="..\viewer" Command="npm.cmd run build" />
+    <Touch Files="..\viewer\dist\.built" AlwaysCreate="true" />
+  </Target>
+  <Target Name="IncludeFilePreview" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildFilePreview">
+    <ItemGroup>
+      <_PreviewAsset Include="..\viewer\dist\**\*" Exclude="..\viewer\dist\.built" />
+      <Content Include="%(_PreviewAsset.Identity)" Link="viewer\%(_PreviewAsset.RecursiveDir)%(_PreviewAsset.Filename)%(_PreviewAsset.Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
+</Project>

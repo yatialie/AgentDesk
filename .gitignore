@@ -1,0 +1,10 @@
+/dist/
+/release/win-*/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+__pycache__/
+/viewer/node_modules/
+/viewer/dist/

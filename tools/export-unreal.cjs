@@ -1,0 +1,38 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
+const {open,safe}=require('../studio/store.cjs'),{snapshot}=require('../studio/tools.cjs');
+const [space,out]=process.argv.slice(2),s=open(space),dest=path.resolve(out);
+const data=snapshot(s),asset=data.assets.find(a=>a.unreal_review?.passed),r=asset?.unreal_inspect;
+assert.ok(r?.sweepBlocked&&data.tasks.every(t=>t.status==='done'));
+data.events=s.db.prepare('SELECT * FROM events ORDER BY seq').all();
+const records=path.join(s.dir,'records');
+const history=fs.readFileSync(path.join(records,'trae-connection.jsonl'),'utf8').trim().split('\n').map(JSON.parse).filter(x=>x.event==='delivery');
+assert.equal(new Set(history.map(x=>x.hostPid)).size,1);
+assert.ok(new Set(history.map(x=>x.session)).size>=2);
+assert.ok(history.some(x=>x.reuse));
+const review=data.events.findLast(e=>e.title==='UE 验收通过');
+const log=fs.readFileSync(path.join(records,'Codex-'+review.turn_id+'.jsonl'),'utf8').split('\n').filter(Boolean).map(JSON.parse);
+const image=log.flatMap(x=>x.item?.tool==='asset_preview'&&x.item.status==='completed'?x.item.result?.content||[]:[]).find(c=>c.type==='image');
+assert.ok(image,'Missing actual image delivery to Codex');
+const png=fs.readFileSync(safe(s.info.Project,r.preview));
+assert.ok(Buffer.from(image.data,'base64').equals(png));
+const digest=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+assert.equal(digest(safe(s.info.Project,r.source)),r.sourceHash);
+const fileFor=(key,ext)=>safe(s.info.Project,'Unreal/Content/'+r[key].slice(6)+ext);
+assert.equal(digest(fileFor('level','.umap')),r.levelHash);assert.equal(digest(fileFor('mesh','.uasset')),r.meshHash);
+fs.mkdirSync(dest,{recursive:true});
+const copy=(src,rel)=>{const to=safe(dest,rel);fs.mkdirSync(path.dirname(to),{recursive:true});fs.copyFileSync(src,to);};
+for(const f of ['AgentDesk.uproject','Config/DefaultEngine.ini'])copy(safe(s.info.Project,'Unreal/'+f),'Unreal/'+f);
+fs.cpSync(safe(s.info.Project,'Unreal/Content'),path.join(dest,'Unreal/Content'),{recursive:true});
+copy(safe(s.info.Project,r.source),r.source);copy(safe(s.info.Project,r.preview),'preview.png');
+copy(path.join(records,'trae-connection.jsonl'),'trae-connection.jsonl');
+for(const f of fs.readdirSync(records)){
+ if(f==='source-pivot.json'||f.endsWith('.out.json'))copy(path.join(records,f),'receipts/'+f);
+ if(/\.(handbook\.json|prompt\.txt|session\.json)$/.test(f))copy(path.join(records,f),'prompts/'+f);
+}
+data.space.Project='.';fs.writeFileSync(path.join(dest,'workspace.json'),JSON.stringify(data,null,2));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const route=history.map(x=>'<tr><td>'+esc(x.task)+'</td><td>'+esc(x.session)+'</td><td>'+x.hostPid+'</td><td>'+(x.reuse?'续接':'新会话')+'</td></tr>').join('');
+const timeline=data.events.map(e=>'<details><summary>'+e.seq+'　'+esc(e.actor)+'　'+esc(e.title)+'</summary><pre>'+esc(e.body)+'</pre></details>').join('');
+fs.writeFileSync(path.join(dest,'协作验收.html'),'<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>地下车库 · UE 实测</title><style>body{background:#172021;color:#e2ece7;font:16px/1.65 system-ui;margin:30px auto;padding:0 18px;max-width:930px}img{max-width:100%;width:530px}a{color:#a6e9be}table{width:100%;text-align:left}details,td,th{padding:6px;border-bottom:1px solid #455}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style><h1>地下车库 · UE 资产验收</h1><img src="preview.png" alt="Unreal Editor 独立重开测试地图后的停车挡"><p>来源为上一版停车挡的 Blender FBX。本次由 TRAE 导入 UE，Codex 独立读回并查看渲染图。</p><p>XYZ '+r.bounds.join(' × ')+' 米，'+r.triangles+' 个三角面，'+r.materialNames.length+' 个材质槽，'+r.collisions+' 个简单碰撞。模拟车道侧盒体扫掠命中该实例。</p><p><a href="workspace.json">空间原始记录</a>　<a href="trae-connection.jsonl">TRAE 会话投递日志</a>　<a href="Unreal/AgentDesk.uproject">UE 工程</a></p><h2>一个窗口里的任务会话</h2><table><tr><th>任务</th><th>TRAE 会话</th><th>宿主 PID</th><th>投递</th></tr>'+route+'</table><h2>协作记录</h2>'+timeline+'</html>');
+console.log(data.events.length+' events, '+data.tasks.length+' tasks, '+history.length+' TRAE deliveries, verified PNG '+r.previewHash);s.db.close();

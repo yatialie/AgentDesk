@@ -1,0 +1,16 @@
+{
+  "name": "agentdesk-file-preview",
+  "version": "0.5.2",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build" },
+  "dependencies": {
+    "@file-viewer/web": "3.3.7",
+    "@file-viewer/preset-standard": "3.3.7",
+    "@file-viewer/renderer-3d": "3.3.7"
+  },
+  "devDependencies": {
+    "@file-viewer/vite-plugin": "3.3.7",
+    "vite": "7.3.1"
+  }
+}

@@ -8,7 +8,8 @@
     <InternalsVisibleTo Include="StudioDesktopChecks" />
     <Content Include="..\README.md" Link="使用说明.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\STUDIO.md" Link="STUDIO.md" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
-    <Content Include="..\LICENSE;..\THIRD-PARTY.md" Link="%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\LICENSE" Link="LICENSE" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    <Content Include="..\THIRD-PARTY.md" Link="THIRD-PARTY.md" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\third-party\node\*" Link="runtime\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\studio\**\*" Link="studio\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     <Content Include="..\examples\ue-showcase\**\*" Link="UE实测\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
@@ -25,7 +26,8 @@
   </ItemGroup>
   <Target Name="IncludeWebView2Notices" BeforeTargets="AssignTargetPaths">
     <ItemGroup>
-      <Content Include="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt;$(PkgMicrosoft_Web_WebView2)\NOTICE.txt" Link="licenses\WebView2-%(Filename)%(Extension)" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+      <Content Include="$(PkgMicrosoft_Web_WebView2)\LICENSE.txt" Link="licenses\WebView2-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+      <Content Include="$(PkgMicrosoft_Web_WebView2)\NOTICE.txt" Link="licenses\WebView2-NOTICE.txt" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
     </ItemGroup>
   </Target>
   <Target Name="RestoreFilePreview" Inputs="..\viewer\package.json;..\viewer\package-lock.json" Outputs="..\viewer\node_modules\.package-lock.json">
